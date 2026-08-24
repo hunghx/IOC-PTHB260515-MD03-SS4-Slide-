@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide Bài Giảng: Entity Relationships in Spring Data JPA</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Highlight.js for Code Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" id="highlightTheme">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/gradle.min.js"></script>
+
+    <!-- Mermaid.js for Diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Light Theme (Default) */
+            --bg-base: #f8fafc;
+            --bg-gradient: radial-gradient(circle at 15% 15%, #e0e7ff 0%, #f1f5f9 45%, #f8fafc 100%);
+            --card-bg: rgba(255, 255, 255, 0.88);
+            --card-border: rgba(226, 232, 240, 0.9);
+            --card-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.07), 0 0 1px 1px rgba(15, 23, 42, 0.04);
+            --box-bg: #ffffff;
+            --box-border: #e2e8f0;
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --primary-hover: #4338ca;
+            --accent: #0284c7;
+            --accent-light: #e0f2fe;
+            --secondary-accent: #e11d48;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-muted: #64748b;
+            --code-bg: #f1f5f9;
+            --code-border: #cbd5e1;
+            --success: #059669;
+            --success-light: #d1fae5;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --danger-light: #ffe4e6;
+            --header-bg: rgba(255, 255, 255, 0.85);
+            --footer-bg: rgba(255, 255, 255, 0.85);
+            --diagram-bg: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            /* Dark Theme Toggle */
+            --bg-base: #0f172a;
+            --bg-gradient: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --box-bg: rgba(15, 23, 42, 0.65);
+            --box-border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-light: rgba(99, 102, 241, 0.2);
+            --primary-hover: #4f46e5;
+            --accent: #38bdf8;
+            --accent-light: rgba(56, 189, 248, 0.15);
+            --secondary-accent: #f43f5e;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-muted: #64748b;
+            --code-bg: #090d16;
+            --code-border: rgba(255, 255, 255, 0.1);
+            --success: #10b981;
+            --success-light: rgba(16, 185, 129, 0.15);
+            --warning: #f59e0b;
+            --warning-light: rgba(245, 158, 11, 0.15);
+            --danger-light: rgba(244, 63, 94, 0.15);
+            --header-bg: rgba(15, 23, 42, 0.85);
+            --footer-bg: rgba(15, 23, 42, 0.85);
+            --diagram-bg: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Progress Bar */
+        .progress-bar {
+            height: 5px;
+            background: rgba(0, 0, 0, 0.05);
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--primary), var(--secondary-accent));
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Header Bar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 30px;
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            z-index: 10;
+        }
+
+        .course-title {
+            font-size: 0.95rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .course-title i {
+            font-size: 1.1rem;
+            color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slide-counter {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+        }
+
+        .theme-toggle-btn {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* Main Slide Container */
+        .slide-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 30px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            max-width: 1240px;
+            height: calc(100vh - 150px);
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.97) translateY(25px);
+            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Staggered entrance for inner elements */
+        .slide.active .box,
+        .slide.active .slide-title,
+        .slide.active .mermaid,
+        .slide.active pre,
+        .slide.active .flow-card {
+            animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Slide Card Container */
+        .slide-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 35px 40px;
+            box-shadow: var(--card-shadow);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .slide-card::-webkit-scrollbar {
+            width: 6px;
+        }
+        .slide-card::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 3px;
+        }
+
+        /* Slide Titles & Headers */
+        .slide-title {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 2px solid var(--card-border);
+            padding-bottom: 14px;
+            letter-spacing: -0.5px;
+        }
+
+        .slide-title i {
+            color: var(--primary);
+            background: var(--primary-light);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            flex: 1;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            flex: 1;
+        }
+
+        /* Content Boxes */
+        .box {
+            background: var(--box-bg);
+            border: 1px solid var(--box-border);
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            position: relative;
+        }
+
+        .box-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .box-title i {
+            font-size: 1rem;
+        }
+
+        /* Feature Lists */
+        ul.feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        ul.feature-list li {
+            position: relative;
+            padding-left: 28px;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: var(--text-sub);
+        }
+
+        ul.feature-list li::before {
+            content: "\f00c";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--success);
+            font-size: 0.85rem;
+            background: var(--success-light);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Tabbed Code Container */
+        .code-tabs-container {
+            display: flex;
+            flex-direction: column;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--code-border);
+            margin-top: 8px;
+        }
+
+        .code-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            padding: 8px 16px;
+            color: #94a3b8;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+        }
+
+        .code-tab-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-tab-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #94a3b8;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .code-tab-btn.active, .code-tab-btn:hover {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .copy-code-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .copy-code-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        pre {
+            margin: 0;
+        }
+
+        pre code {
+            border-radius: 0 0 14px 14px !important;
+            font-family: 'Fira Code', monospace !important;
+            font-size: 0.84rem !important;
+            line-height: 1.55 !important;
+            max-height: 380px;
+            background: var(--code-bg) !important;
+            padding: 16px !important;
+        }
+
+        /* Mermaid Wrapper */
+        .mermaid-box {
+            background: var(--diagram-bg);
+            border: 1px solid var(--box-border);
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 220px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            overflow-x: auto;
+        }
+
+        /* Visual Flow Comparison Component (N+1 vs Join Fetch) */
+        .flow-comparison {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .flow-card {
+            background: var(--box-bg);
+            border: 2px solid var(--box-border);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .flow-card.bad {
+            border-color: var(--secondary-accent);
+            background: var(--danger-light);
+        }
+
+        .flow-card.good {
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .flow-steps {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .flow-step-node {
+            background: #ffffff;
+            border: 1px solid var(--box-border);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .flow-arrow {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Alert Boxes */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 14px;
+            margin-top: 15px;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .alert-warning {
+            background: var(--warning-light);
+            border: 1px solid var(--warning);
+            color: #92400e;
+        }
+
+        [data-theme="dark"] .alert-warning {
+            color: #fde68a;
+        }
+
+        .alert-danger {
+            background: var(--danger-light);
+            border: 1px solid var(--secondary-accent);
+            color: #9f1239;
+        }
+
+        [data-theme="dark"] .alert-danger {
+            color: #fecdd3;
+        }
+
+        .alert-info {
+            background: var(--accent-light);
+            border: 1px solid var(--accent);
+            color: #075985;
+        }
+
+        [data-theme="dark"] .alert-info {
+            color: #bae6fd;
+        }
+
+        /* Speaker Notes Panel */
+        .speaker-notes {
+            margin-top: auto;
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 12px 18px;
+            border-radius: 0 10px 10px 0;
+            font-size: 0.88rem;
+            color: var(--primary);
+            font-weight: 500;
+            display: none;
+        }
+
+        .speaker-notes.visible {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Bottom Footer Controls */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 30px;
+            background: var(--footer-bg);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--card-border);
+            z-index: 10;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: var(--box-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-accent {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .btn-accent:hover:not(:disabled) {
+            background: var(--primary-hover);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .badge {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Slide Overview Grid Modal */
+        .overview-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .overview-modal.active {
+            display: flex;
+        }
+
+        .overview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            color: #ffffff;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .overview-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            height: 160px;
+            justify-content: space-between;
+            color: #0f172a;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.3);
+        }
+
+        .overview-card.current {
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.4);
+        }
+
+        .overview-num {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .overview-card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        /* SQL Execution Simulator Box */
+        .simulator-box {
+            background: #090d16;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 16px;
+            color: #38bdf8;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.82rem;
+            height: 220px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 960px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .slide-card {
+                padding: 24px;
+            }
+            .slide-title {
+                font-size: 1.4rem;
+            }
+            .course-title span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Header Bar -->
+    <header>
+        <div class="course-title">
+            <i class="fa-solid fa-cubes"></i>
+            <span>[IOC] Phát triển dịch vụ web với Spring &bull; Bài 3: Entity Relationships</span>
+        </div>
+        <div class="header-actions">
+            <button class="theme-toggle-btn" onclick="toggleTheme()" title="Chuyển đổi giao diện (Light/Dark)">
+                <i class="fa-solid fa-sun" id="themeIcon"></i>
+            </button>
+            <div class="slide-counter">
+                Slide <span id="currentSlideNum">1</span> / <span id="totalSlideNum">12</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Slide Container -->
+    <main class="slide-container">
+
+        <!-- SLIDE 1: COVER -->
+        <section class="slide active" id="slide-1">
+            <div class="slide-card" style="justify-content: center; align-items: center; text-align: center; background: radial-gradient(circle at center, rgba(99, 102, 241, 0.08) 0%, var(--card-bg) 80%);">
+                <span class="badge" style="margin-bottom: 20px; padding: 6px 18px; font-size: 0.85rem;">Spring Data JPA &bull; Hibernate 6.x</span>
+                
+                <h1 style="font-size: 2.8rem; font-weight: 800; margin-bottom: 18px; line-height: 1.25; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -1px;">
+                    ENTITY RELATIONSHIPS IN JPA
+                </h1>
+                
+                <p style="font-size: 1.2rem; color: var(--text-sub); max-width: 760px; margin-bottom: 35px; font-weight: 500;">
+                    Kỹ thuật Ánh xạ CSDL Quan hệ &amp; Tối ưu hóa Hiệu năng Truy vấn <br>
+                    <code style="color: var(--primary); background: var(--primary-light); padding: 2px 8px; border-radius: 6px;">@OneToOne</code>, 
+                    <code style="color: var(--accent); background: var(--accent-light); padding: 2px 8px; border-radius: 6px;">@OneToMany</code>, 
+                    <code style="color: var(--secondary-accent); background: var(--danger-light); padding: 2px 8px; border-radius: 6px;">@ManyToOne</code>, 
+                    <code style="color: var(--warning); background: var(--warning-light); padding: 2px 8px; border-radius: 6px;">@ManyToMany</code>
+                </p>
+
+                <div style="display: flex; gap: 20px; color: var(--text-sub); font-size: 0.95rem; font-weight: 600; background: var(--box-bg); padding: 12px 24px; border-radius: 30px; border: 1px solid var(--card-border); box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+                    <span><i class="fa-brands fa-java" style="color: #f87171;"></i> Java 17</span>
+                    <span>&bull;</span>
+                    <span><i class="fa-solid fa-leaf" style="color: #4ade80;"></i> Spring Boot 3.x</span>
+                    <span>&bull;</span>
+                    <span><i class="fa-solid fa-code-branch" style="color: #60a5fa;"></i> Gradle</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: MỤC TIÊU BÀI HỌC -->
+        <section class="slide" id="slide-2">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-bullseye"></i> Mục Tiêu Bài Học (Learning Objectives)</h2>
+                <div class="grid-2">
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-brain"></i> Kiến Trúc &amp; Mô Hình Dữ Liệu</div>
+                        <ul class="feature-list">
+                            <li>Ánh xạ quan hệ RDBMS (Relational Database) sang Mô hình Đối tượng (Object-Oriented Domain Model).</li>
+                            <li>Phân định vai trò <b>Owning Side</b> (Entity nắm giữ Foreign Key) và <b>Inverse Side</b> trong ORM.</li>
+                            <li>Phân tích quy trình Hibernate ORM khởi tạo <code>DDL Schema</code> và quản lý <code>Foreign Key Constraints</code>.</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-wrench"></i> Cấu Hình Lập Trình &amp; Tối Ưu Hiệu Năng</div>
+                        <ul class="feature-list">
+                            <li>Khai báo chính xác các Annotation: <code>mappedBy</code>, <code>@JoinColumn</code>, <code>@JoinTable</code>.</li>
+                            <li>Kiểm soát chiến lược nạp dữ liệu (Fetching Strategies: <code>FetchType.LAZY</code> vs <code>EAGER</code>).</li>
+                            <li>Khắc phục triệt để lỗi hiệu năng <b>N+1 Query Problem</b> và sự cố <b>Circular Reference / Infinite Serialization</b>.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="speaker-notes">
+                    💡 <b>Ghi chú chuyên môn:</b> Cấu hình sai Owning Side hoặc Fetching Strategy (`EAGER` vs `LAZY`) là nguyên nhân chính gây suy giảm hiệu năng CSDL và nghẽn tài nguyên bộ nhớ hệ thống.
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: OWNING SIDE VS NON-OWNING SIDE -->
+        <section class="slide" id="slide-3">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-key"></i> Nguyên Tắc Ánh Xạ: Owning Side vs Inverse Side</h2>
+                <div class="grid-2">
+                    <div class="box" style="border-top: 4px solid var(--primary);">
+                        <div class="box-title" style="color: var(--primary);"><i class="fa-solid fa-shield-halved"></i> Owning Side (Thành Phần Sở Hữu Mối Quan Hệ)</div>
+                        <ul class="feature-list">
+                            <li>Quản lý cột <b>Khóa ngoại (Foreign Key - FK)</b> trực tiếp trong bảng CSDL tương ứng.</li>
+                            <li>Được cấu hình bằng <code>@JoinColumn</code> (cho 1-1, N-1) hoặc <code>@JoinTable</code> (cho N-N).</li>
+                            <li>Mọi thao tác cập nhật tham chiếu Object ở phía này mới phát sinh câu lệnh SQL `INSERT` / `UPDATE`.</li>
+                            <li><i>Ví dụ:</i> Bảng `products` chứa cột `category_id` &rarr; Entity `Product` là Owning Side.</li>
+                        </ul>
+                    </div>
+                    <div class="box" style="border-top: 4px solid var(--secondary-accent);">
+                        <div class="box-title" style="color: var(--secondary-accent);"><i class="fa-solid fa-link-slash"></i> Inverse / Non-Owning Side (Thành Phần Phụ Thuộc)</div>
+                        <ul class="feature-list">
+                            <li><b>Không</b> trực tiếp chứa cột Khóa ngoại trong lược đồ CSDL.</li>
+                            <li><b>Bắt buộc</b> khai báo thuộc tính <code>mappedBy = "tên_thuộc_tính_ở_owning_side"</code>.</li>
+                            <li>Đóng vai trò tham chiếu đọc hai chiều (Bidirectional Read-Only Mapping) trong bộ nhớ Java.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="alert alert-warning">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <div><b>Lưu ý cấu hình:</b> Nếu thiếu <code>mappedBy</code> ở Inverse Side, Hibernate sẽ ánh xạ thành 2 mối quan hệ đơn hướng (Unidirectional) độc lập, dẫn đến tạo thừa Foreign Key hoặc Join Table không cần thiết.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: ONE TO ONE -->
+        <section class="slide" id="slide-4">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-user-gear"></i> Mối Quan Hệ 1 - 1 (@OneToOne)</h2>
+                <div class="grid-2">
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-diagram-project"></i> Lược Đồ CSDL (User &amp; UserProfile)</div>
+                        <div class="mermaid-box">
+                            <pre class="mermaid">
+                            erDiagram
+                                USERS ||--|| USER_PROFILES : "chứa profile_id (FK)"
+                                USERS {
+                                    bigint id PK
+                                    varchar username
+                                    bigint profile_id FK
+                                }
+                                USER_PROFILES {
+                                    bigint id PK
+                                    varchar address
+                                    varchar phone_number
+                                }
+                            </pre>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fa-solid fa-circle-info"></i> Bảng <code>users</code> đóng vai trò Owning Side vì lưu giữ khóa ngoại <code>profile_id</code> tham chiếu đến <code>user_profiles.id</code>.
+                        </div>
+                    </div>
+
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-code"></i> Khai Báo JPA Entity (Java 17)</div>
+                        
+                        <div class="code-tabs-container">
+                            <div class="code-header-bar">
+                                <div class="code-tab-btns">
+                                    <button class="code-tab-btn active" onclick="switchCodeTab(this, 'code-user')">User.java (Owning Side)</button>
+                                    <button class="code-tab-btn" onclick="switchCodeTab(this, 'code-profile')">UserProfile.java (Inverse Side)</button>
+                                </div>
+                                <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button>
+                            </div>
+                            <pre id="code-user"><code class="language-java">@Entity @Table(name = "users")
+public class User {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String username;
+
+    // Owning Side: Định nghĩa Foreign Key 'profile_id'
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "profile_id", referencedColumnName = "id")
+    private UserProfile profile;
+}</code></pre>
+                            <pre id="code-profile" style="display: none;"><code class="language-java">@Entity @Table(name = "user_profiles")
+public class UserProfile {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String address;
+
+    // Inverse Side: mappedBy trỏ tới thuộc tính 'profile' trong User
+    @OneToOne(mappedBy = "profile")
+    private User user;
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: ONE TO MANY & MANY TO ONE -->
+        <section class="slide" id="slide-5">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-layer-group"></i> Mối Quan Hệ 1 - N &amp; N - 1 (@OneToMany / @ManyToOne)</h2>
+                <div class="grid-2">
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-diagram-project"></i> Lược Đồ CSDL (Category &amp; Product)</div>
+                        <div class="mermaid-box">
+                            <pre class="mermaid">
+                            erDiagram
+                                CATEGORIES ||--o{ PRODUCTS : "1 Category - N Products"
+                                CATEGORIES {
+                                    bigint id PK
+                                    varchar name
+                                }
+                                PRODUCTS {
+                                    bigint id PK
+                                    varchar name
+                                    bigint category_id FK
+                                }
+                            </pre>
+                        </div>
+                    </div>
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-code"></i> Mã Nguồn JPA Entity &amp; Synchronization Helpers</div>
+                        
+                        <div class="code-tabs-container">
+                            <div class="code-header-bar">
+                                <div class="code-tab-btns">
+                                    <button class="code-tab-btn active" onclick="switchCodeTab(this, 'code-product')">Product.java (@ManyToOne)</button>
+                                    <button class="code-tab-btn" onclick="switchCodeTab(this, 'code-category')">Category.java (@OneToMany)</button>
+                                </div>
+                                <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button>
+                            </div>
+                            <pre id="code-product"><code class="language-java">@Entity @Table(name = "products")
+public class Product {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    
+    // Owning side: Chứa cột category_id trong bảng products
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
+}</code></pre>
+                            <pre id="code-category" style="display: none;"><code class="language-java">@Entity @Table(name = "categories")
+public class Category {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List&lt;Product&gt; products = new ArrayList&lt;&gt;();
+
+    // Synchronization Methods: Đồng bộ mối quan hệ 2 chiều trong bộ nhớ
+    public void addProduct(Product product) {
+        products.add(product);
+        product.setCategory(this);
+    }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: MANY TO MANY -->
+        <section class="slide" id="slide-6">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-diagram-project"></i> Mối Quan Hệ N - N (@ManyToMany)</h2>
+                <div class="grid-2">
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-table-cells"></i> Cấu Trúc Join Table trong RDBMS</div>
+                        <div class="mermaid-box">
+                            <pre class="mermaid">
+                            erDiagram
+                                STUDENTS ||--o{ STUDENT_COURSES : ""
+                                COURSES ||--o{ STUDENT_COURSES : ""
+                                STUDENTS {
+                                    bigint id PK
+                                    varchar name
+                                }
+                                STUDENT_COURSES {
+                                    bigint student_id FK
+                                    bigint course_id FK
+                                }
+                                COURSES {
+                                    bigint id PK
+                                    varchar title
+                                }
+                            </pre>
+                        </div>
+                    </div>
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-code"></i> Cấu Hình @JoinTable (Student.java)</div>
+                        <div class="code-tabs-container">
+                            <div class="code-header-bar">
+                                <span>Student.java (@JoinTable)</span>
+                                <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button>
+                            </div>
+                            <pre><code class="language-java">@Entity @Table(name = "students")
+public class Student {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+        name = "student_courses",
+        joinColumns = @JoinColumn(name = "student_id"),
+        inverseJoinColumns = @JoinColumn(name = "course_id")
+    )
+    private Set&lt;Course&gt; courses = new HashSet&lt;&gt;();
+}</code></pre>
+                        </div>
+                        <div class="alert alert-warning" style="margin-top:12px;">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <b>Thiết kế nâng cao:</b> Khi Join Table chứa thêm các thuộc tính bổ sung (attributes như `enrolled_date`, `grade`), chuyển đổi sơ đồ sang Entity trung gian (Composite Entity) kết hợp với 2 mối quan hệ <code>@ManyToOne</code>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: CASCADE TYPE & ORPHAN REMOVAL -->
+        <section class="slide" id="slide-7">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-arrows-spin"></i> Quản Lý Vòng Đời: CascadeType &amp; orphanRemoval</h2>
+                <div class="grid-3">
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-plus-circle"></i> PERSIST / MERGE</div>
+                        <p style="font-size: 0.9rem; color: var(--text-sub); line-height: 1.55;">
+                            Tự động lan truyền thao tác khởi tạo hoặc cập nhật từ Entity cha (<code>Category</code>) sang các Entity con (<code>Product</code>) trong Persistence Context.
+                        </p>
+                    </div>
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-trash-can"></i> CascadeType.REMOVE</div>
+                        <p style="font-size: 0.9rem; color: var(--text-sub); line-height: 1.55;">
+                            Khi thực thi lệnh <code>DELETE</code> trên Entity cha, Hibernate tự động kích hoạt truy vấn <code>DELETE</code> cho tất cả các bản ghi con phụ thuộc trong CSDL.
+                        </p>
+                    </div>
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-scissors"></i> orphanRemoval = true</div>
+                        <p style="font-size: 0.9rem; color: var(--text-sub); line-height: 1.55;">
+                            Loại bỏ phần tử khỏi Collection tham chiếu ở Java (<code>category.getProducts().remove(child)</code>) sẽ kích hoạt câu lệnh `DELETE` tương ứng trong CSDL (Orphaned Entity).
+                        </p>
+                    </div>
+                </div>
+                <div class="alert alert-danger" style="margin-top: 20px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <div><b>Rủi ro lan truyền Cascading:</b> Tránh khai báo <code>CascadeType.REMOVE</code> hoặc <code>CascadeType.ALL</code> trên <code>@ManyToMany</code>. Thao tác `DELETE` đối tượng này sẽ kích hoạt lệnh `DELETE` dây chuyền lên toàn bộ các Entity liên kết trong CSDL.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: FETCHTYPE LAZY VS EAGER -->
+        <section class="slide" id="slide-8">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-bolt"></i> Chiến Lược Fetching: FetchType.LAZY vs FetchType.EAGER</h2>
+                <div class="grid-2">
+                    <div class="box" style="border-top: 4px solid var(--success);">
+                        <div class="box-title" style="color: var(--success);"><i class="fa-solid fa-clock"></i> FetchType.LAZY (Lazy Loading - Khuyên Dùng)</div>
+                        <ul class="feature-list">
+                            <li>Trì hoãn nạp dữ liệu liên quan cho tới khi gọi phương thức Getter trong một Active Transaction.</li>
+                            <li>Sử dụng đối tượng đại diện <b>HibernateProxy</b> để tối ưu hóa bộ nhớ I/O.</li>
+                            <li><b>Giá trị mặc định của:</b> <code>@OneToMany</code>, <code>@ManyToMany</code>.</li>
+                        </ul>
+                    </div>
+                    <div class="box" style="border-top: 4px solid var(--secondary-accent);">
+                        <div class="box-title" style="color: var(--secondary-accent);"><i class="fa-solid fa-gauge-high"></i> FetchType.EAGER (Eager Loading)</div>
+                        <ul class="feature-list">
+                            <li>Nạp ngay lập tức dữ liệu của Entity liên quan cùng lúc với Entity chính.</li>
+                            <li>Phát sinh các truy vấn `LEFT OUTER JOIN` phức tạp hoặc Sub-queries không cần thiết.</li>
+                            <li><b>Giá trị mặc định của:</b> <code>@ManyToOne</code>, <code>@OneToOne</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="alert alert-info">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <div><b>Quy chuẩn thiết kế:</b> Khuyến nghị ghi đè thuộc tính về <code>FetchType.LAZY</code> cho <b>tất cả</b> các mối quan hệ (bao gồm <code>@ManyToOne</code>) để chủ động quản lý hiệu năng truy vấn.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: CẠM BẪY N+1 QUERY -->
+        <section class="slide" id="slide-9">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-bug"></i> Tối Ưu Hiệu Năng: N+1 Query Problem &amp; JPQL Join Fetch</h2>
+                <div class="grid-2">
+                    <div class="flow-comparison">
+                        <div class="flow-card bad">
+                            <div style="font-weight: 700; color: var(--secondary-accent); font-size: 0.95rem;">
+                                <i class="fa-solid fa-circle-xmark"></i> N+1 Query Problem (Phát sinh N+1 SQL Calls)
+                            </div>
+                            <div class="flow-steps">
+                                <div class="flow-step-node"><i class="fa-solid fa-database"></i> 1 SQL: SELECT * FROM categories</div>
+                                <div class="flow-arrow">&rarr;</div>
+                                <div class="flow-step-node" style="color: var(--secondary-accent);"><i class="fa-solid fa-triangle-exclamation"></i> N SQL queries truy vấn danh sách products tương ứng</div>
+                            </div>
+                            <p style="font-size: 0.82rem; color: var(--text-sub);">Truy vấn 100 Category bản ghi sẽ phát sinh 101 câu lệnh SQL xuống CSDL.</p>
+                        </div>
+
+                        <div class="flow-card good">
+                            <div style="font-weight: 700; color: var(--success); font-size: 0.95rem;">
+                                <i class="fa-solid fa-circle-check"></i> Giải Pháp Tối Ưu: JPQL JOIN FETCH (Single SQL Query)
+                            </div>
+                            <div class="flow-steps">
+                                <div class="flow-step-node" style="color: var(--success);"><i class="fa-solid fa-bolt"></i> 1 SQL: SELECT c FROM Category c LEFT JOIN FETCH c.products</div>
+                            </div>
+                            <p style="font-size: 0.82rem; color: var(--text-sub);">Nạp đầy đủ dữ liệu Category và Products liên quan trong 1 câu SQL duy nhất.</p>
+                        </div>
+                    </div>
+
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-code"></i> Cấu Hình JPQL JOIN FETCH trong Repository</div>
+                        <div class="code-tabs-container">
+                            <div class="code-header-bar">
+                                <span>CategoryRepository.java</span>
+                                <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button>
+                            </div>
+                            <pre><code class="language-java">public interface CategoryRepository extends JpaRepository&lt;Category, Long&gt; {
+
+    // Kỹ thuật JOIN FETCH: Nạp đồng thời Category và Products trong 1 câu SQL
+    @Query("SELECT c FROM Category c LEFT JOIN FETCH c.products WHERE c.id = :id")
+    Optional&lt;Category&gt; findByIdWithProducts(@Param("id") Long id);
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 10: CẠM BẪY VÒNG LẶP JSON -->
+        <section class="slide" id="slide-10">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-rotate"></i> Xử Lý Circular Reference / Infinite JSON Serialization</h2>
+                <div class="grid-2">
+                    <div class="box">
+                        <div class="box-title" style="color: var(--secondary-accent);"><i class="fa-solid fa-arrows-spin"></i> Nguyên Nhân Lỗi Jackson Serialization</div>
+                        <div style="background: var(--danger-light); padding: 15px; border-radius: 12px; border: 1px solid var(--secondary-accent); margin-bottom: 12px;">
+                            <div style="font-weight: 700; font-family: monospace; font-size: 0.85rem; color: var(--secondary-accent);">
+                                Category &rarr; Product &rarr; Category &rarr; Product &rarr; ... (StackOverflowError)
+                            </div>
+                        </div>
+                        <p style="font-size: 0.9rem; color: var(--text-sub); line-height: 1.55;">
+                            Khi Jackson Serializer chuyển đổi Entity hai chiều sang JSON, việc tuần tự hóa các tham chiếu chéo sẽ gây ra vòng lặp vô hạn và phát sinh ngoại lệ <b>StackOverflowError</b>.
+                        </p>
+                    </div>
+
+                    <div class="box">
+                        <div class="box-title" style="color: var(--success);"><i class="fa-solid fa-shield-cat"></i> Kiến Trúc DTO Record (Java 17)</div>
+                        <div class="code-tabs-container">
+                            <div class="code-header-bar">
+                                <span>DTO Records (Java 17)</span>
+                                <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button>
+                            </div>
+                            <pre><code class="language-java">// Tách biệt Persistence Entity với Data Transfer Object (DTO)
+public record ProductDto(Long id, String name, BigDecimal price) {}
+
+public record CategoryDto(
+    Long id, 
+    String name, 
+    List&lt;ProductDto&gt; products
+) {}</code></pre>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-sub); margin-top: 10px;">
+                            <b>Quy chuẩn API RESTful:</b> Luôn trả về DTO Record trong Controller tầng Web thay vì xuất Entity JPA trực tiếp.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 11: LIVE CODING DEMO & SIMULATOR -->
+        <section class="slide" id="slide-11">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-laptop-code"></i> Thực Hành Live Coding &amp; Giả Lập SQL Execution</h2>
+                <div class="grid-2">
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-play"></i> Theo Dõi Truy Vấn SQL Hibernate</div>
+                        <p style="font-size: 0.88rem; color: var(--text-sub); margin-bottom: 12px;">
+                            Thực thi các kịch bản bên dưới để quan sát log truy vấn SQL được phát sinh từ Hibernate Engine:
+                        </p>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                            <button class="btn btn-accent" style="font-size: 0.8rem; padding: 6px 12px;" onclick="runSqlSim('oneToOne')">Run @OneToOne Test</button>
+                            <button class="btn btn-accent" style="font-size: 0.8rem; padding: 6px 12px;" onclick="runSqlSim('oneToMany')">Run @OneToMany Test</button>
+                            <button class="btn btn-accent" style="font-size: 0.8rem; padding: 6px 12px;" onclick="runSqlSim('nPlusOne')">Run N+1 Query Test</button>
+                        </div>
+                        <div class="simulator-box" id="sqlConsole">Hibernate SQL Log Simulator ready. Click any test button above...</div>
+                    </div>
+
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-layer-group"></i> Kiến Trúc Dự Án Chuẩn 3 Tầng (3-Tier Layered Architecture)</div>
+                        <div class="code-tabs-container">
+                            <div class="code-header-bar">
+                                <span>Project Structure (Controller - Service - Repository)</span>
+                                <button class="copy-code-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button>
+                            </div>
+                            <pre><code class="language-text">jpa-relationship-demo/
+├── build.gradle (Java 17, Spring Boot 3.x)
+└── src/main/java/com/example/jpademo/
+    ├── controller/          <-- 1. Presentation Layer (REST API)
+    │   └── CategoryController.java
+    ├── service/             <-- 2. Business Logic Layer (@Service)
+    │   ├── CategoryService.java
+    │   └── impl/CategoryServiceImpl.java
+    ├── repository/          <-- 3. Data Access Layer (Spring Data JPA)
+    │   └── CategoryRepository.java (JOIN FETCH)
+    ├── dto/                 <-- Data Transfer Objects (Java 17 Records)
+    │   ├── CategoryResponseDto.java
+    │   └── ProductResponseDto.java
+    ├── entity/              <-- Domain Entities (ORM Persistence)
+    │   ├── Category.java & Product.java
+    │   └── User.java & UserProfile.java
+    └── JpaRelationshipApplication.java</code></pre>
+                        </div>
+                        <div class="alert alert-info" style="margin-top: 10px; font-size: 0.82rem;">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <b>Phân định trách nhiệm 3 tầng:</b><br>
+                            &bull; <b>Controller</b>: Tiếp nhận Request, validate dữ liệu, trả về DTO Response.<br>
+                            &bull; <b>Service</b>: Xử lý logic nghiệp vụ, quản lý Transaction (<code>@Transactional</code>).<br>
+                            &bull; <b>Repository</b>: Thực thi truy vấn CSDL (khai báo <code>JOIN FETCH</code> khử N+1).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 12: TỔNG KẾT & BÀI TẬP VỀ NHÀ -->
+        <section class="slide" id="slide-12">
+            <div class="slide-card">
+                <h2 class="slide-title"><i class="fa-solid fa-flag-checkered"></i> Tổng Kết &amp; Bài Tập Yêu Cầu</h2>
+                <div class="grid-2">
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-list-check"></i> Quy Chuẩn Kiến Trúc JPA</div>
+                        <ul class="feature-list">
+                            <li>Tổ chức dự án chuẩn <b>Kiến trúc 3 tầng</b>: Controller &rarr; Service &rarr; Repository.</li>
+                            <li>Xác định chính xác **Owning Side** chứa Foreign Key trong lược đồ CSDL.</li>
+                            <li>Áp dụng <code>FetchType.LAZY</code> làm cấu hình mặc định cho các quan hệ.</li>
+                            <li>Thiết lập Synchronization Helper Methods để đảm bảo nhất quán bộ nhớ Java.</li>
+                            <li>Sử dụng <code>JOIN FETCH</code> và DTO Record để xử lý triệt để N+1 Query và Circular Reference.</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <div class="box-title"><i class="fa-solid fa-pen-to-square"></i> Bài Tập Thực Hành (Assignment)</div>
+                        <p style="font-size: 0.9rem; color: var(--text-sub); line-height: 1.6; margin-bottom: 10px;">
+                            <b>Thiết kế Mô hình Quản lý Đơn hàng (E-Commerce Order Domain Model):</b>
+                        </p>
+                        <ul class="feature-list">
+                            <li><code>Customer</code> &ndash; <code>Order</code> (1-N)</li>
+                            <li><code>Order</code> &ndash; <code>OrderItem</code> (1-N kết hợp orphanRemoval = true)</li>
+                            <li><code>OrderItem</code> &ndash; <code>Product</code> (N-1)</li>
+                            <li>Triển khai API RESTful trả về DTO Record chi tiết Đơn hàng.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Speaker Notes Popup Box -->
+    <div class="speaker-notes" id="globalSpeakerNotes">
+        💡 <b>Ghi chú Giảng viên:</b> Hãy mở ứng dụng IDE và hướng dẫn sinh viên quan sát log SQL phát sinh trong Console khi chạy ứng dụng!
+    </div>
+
+    <!-- Footer Controls -->
+    <footer>
+        <div class="btn-group">
+            <button class="btn" id="btnPrev" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Trước</button>
+            <button class="btn btn-accent" id="btnNext" onclick="nextSlide()">Tiếp <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn" onclick="toggleOverview()"><i class="fa-solid fa-grid-2"></i> Tổng quan (O)</button>
+            <button class="btn" onclick="toggleNotes()"><i class="fa-solid fa-note-sticky"></i> Ghi chú (N)</button>
+            <button class="btn" onclick="toggleFullScreen()"><i class="fa-solid fa-expand"></i> Toàn màn hình (F)</button>
+        </div>
+    </footer>
+
+    <!-- Slide Overview Modal -->
+    <div class="overview-modal" id="overviewModal">
+        <div class="overview-header">
+            <h2 style="font-size: 1.5rem; font-weight: 800;"><i class="fa-solid fa-layer-group"></i> Danh Sách Slide Bài Giảng</h2>
+            <button class="btn" onclick="toggleOverview()" style="background: rgba(255,255,255,0.2); color:#fff; border:none;">Đóng (Esc)</button>
+        </div>
+        <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+
+    <!-- JavaScript Navigation & Logic -->
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 12;
+
+        const slideTitles = [
+            "Entity Relationships in JPA",
+            "Mục Tiêu Bài Học",
+            "Owning Side vs Non-Owning Side",
+            "Mối Quan Hệ 1-1 (@OneToOne)",
+            "Mối Quan Hệ 1-N & N-1",
+            "Mối Quan Hệ N-N (@ManyToMany)",
+            "CascadeType & orphanRemoval",
+            "Chiến Lược Fetching: LAZY vs EAGER",
+            "Cạm Bẫy #1: N+1 Query",
+            "Cạm Bẫy #2: Lỗi Lặp JSON",
+            "Live Coding & SQL Simulator",
+            "Tổng Kết & Bài Tập Về Nhà"
+        ];
+
+        // Initialize Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default',
+            securityLevel: 'loose',
+            flowchart: { curve: 'basis' }
+        });
+
+        function updateSlide() {
+            // Hide slides
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            // Show active slide
+            const activeSlide = document.getElementById(`slide-${currentSlide}`);
+            if (activeSlide) {
+                activeSlide.classList.add('active');
+            }
+
+            // Update UI Counters & Progress
+            document.getElementById('currentSlideNum').innerText = currentSlide;
+            const progressPercent = ((currentSlide - 1) / (totalSlides - 1)) * 100;
+            document.getElementById('progressFill').style.width = `${progressPercent}%`;
+
+            // Button States
+            document.getElementById('btnPrev').disabled = (currentSlide === 1);
+            document.getElementById('btnNext').disabled = (currentSlide === totalSlides);
+
+            // Re-render Mermaid if needed on active slide
+            setTimeout(() => {
+                try {
+                    mermaid.contentLoaded();
+                } catch(e) {}
+            }, 100);
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(slideNum) {
+            currentSlide = slideNum;
+            updateSlide();
+            toggleOverview();
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+
+            const themeIcon = document.getElementById('themeIcon');
+            const hlTheme = document.getElementById('highlightTheme');
+
+            if (newTheme === 'dark') {
+                themeIcon.className = 'fa-solid fa-moon';
+                hlTheme.href = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css';
+            } else {
+                themeIcon.className = 'fa-solid fa-sun';
+                hlTheme.href = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+            }
+        }
+
+        function toggleNotes() {
+            const notes = document.querySelectorAll('.speaker-notes');
+            notes.forEach(note => note.classList.toggle('visible'));
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        function toggleOverview() {
+            const modal = document.getElementById('overviewModal');
+            modal.classList.toggle('active');
+
+            if (modal.classList.contains('active')) {
+                buildOverviewGrid();
+            }
+        }
+
+        function buildOverviewGrid() {
+            const grid = document.getElementById('overviewGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= totalSlides; i++) {
+                const card = document.createElement('div');
+                card.className = `overview-card ${i === currentSlide ? 'current' : ''}`;
+                card.onclick = () => goToSlide(i);
+
+                card.innerHTML = `
+                    <div class="overview-num">SLIDE ${i}</div>
+                    <div class="overview-card-title">${slideTitles[i - 1]}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);"><i class="fa-solid fa-arrow-right"></i> Nhấp để xem</div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        // Code Tab Switcher
+        function switchCodeTab(btn, targetId) {
+            const container = btn.closest('.code-tabs-container');
+            container.querySelectorAll('.code-tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            container.querySelectorAll('pre').forEach(p => p.style.display = 'none');
+            const targetPre = container.querySelector(`#${targetId}`);
+            if (targetPre) targetPre.style.display = 'block';
+        }
+
+        // Copy Code Functionality
+        function copyCode(btn) {
+            const container = btn.closest('.code-tabs-container');
+            const visiblePre = Array.from(container.querySelectorAll('pre')).find(p => p.style.display !== 'none');
+            if (visiblePre) {
+                navigator.clipboard.writeText(visiblePre.textContent);
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                }, 2000);
+            }
+        }
+
+        // SQL Execution Simulator
+        function runSqlSim(type) {
+            const consoleBox = document.getElementById('sqlConsole');
+            consoleBox.innerHTML = '';
+
+            let logs = [];
+            if (type === 'oneToOne') {
+                logs = [
+                    "Hibernate: insert into user_profiles (address, bio, phone_number, id) values (?, ?, ?, default)",
+                    "Hibernate: insert into users (email, profile_id, username, id) values (?, ?, ?, default)",
+                    "--> [SUCCESS] Cascade PERSIST đã tự động lưu User Profile trước, sau đó gắn FK profile_id vào User!"
+                ];
+            } else if (type === 'oneToMany') {
+                logs = [
+                    "Hibernate: insert into categories (name, id) values (?, default)",
+                    "Hibernate: insert into products (category_id, name, price, id) values (?, ?, ?, default)",
+                    "Hibernate: insert into products (category_id, name, price, id) values (?, ?, ?, default)",
+                    "--> [SUCCESS] Đã lưu Category và 2 Products liên quan trong 3 câu INSERT chuẩn xác!"
+                ];
+            } else if (type === 'nPlusOne') {
+                logs = [
+                    "=== DEMO N+1 QUERY (FetchType.EAGER hoặc Duyệt Loop) ===",
+                    "Hibernate: select c1_0.id,c1_0.name from categories c1_0",
+                    "Hibernate: select p1_0.category_id,p1_0.id,p1_0.name from products p1_0 where p1_0.category_id=1",
+                    "Hibernate: select p1_0.category_id,p1_0.id,p1_0.name from products p1_0 where p1_0.category_id=2",
+                    "--> [WARNING] Đã phát sinh N+1 câu lệnh SQL riêng biệt!",
+                    "",
+                    "=== DEMO TỐI ƯU HÓA VỚI JOIN FETCH ===",
+                    "Hibernate: select c1_0.id,c1_0.name,p1_0.category_id,p1_0.id,p1_0.name from categories c1_0 left join products p1_0 on c1_0.id=p1_0.category_id where c1_0.id=?",
+                    "--> [SUCCESS] Đã lấy toàn bộ dữ liệu chỉ trong 1 CÂU SQL DUY NHẤT!"
+                ];
+            }
+
+            let index = 0;
+            function printLog() {
+                if (index < logs.length) {
+                    consoleBox.innerHTML += logs[index] + "\n";
+                    consoleBox.scrollTop = consoleBox.scrollHeight;
+                    index++;
+                    setTimeout(printLog, 300);
+                }
+            }
+            printLog();
+        }
+
+        // Keyboard Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            } else if (e.key === 'n' || e.key === 'N') {
+                toggleNotes();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullScreen();
+            } else if (e.key === 'o' || e.key === 'O') {
+                toggleOverview();
+            } else if (e.key === 'Escape') {
+                const modal = document.getElementById('overviewModal');
+                if (modal.classList.contains('active')) toggleOverview();
+            }
+        });
+
+        // Initialize Highlight.js & Slide
+        hljs.highlightAll();
+        updateSlide();
+    </script>
+</body>
+</html>
